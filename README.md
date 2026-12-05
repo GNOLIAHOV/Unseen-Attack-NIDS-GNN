@@ -88,7 +88,6 @@ KLTN_NF-UQ-NIDS-v2/
 ├── tools/                                # Công cụ hỗ trợ & tiện ích chuyển đổi dữ liệu
 │   ├── __init__.py
 │   └── pcap_to_netflow.py                # Chuyển đổi file bắt gói tin thực tế (.pcap / .pcapng) sang NetFlow CSV
-├── docs/                                 # Đề cương và báo cáo khóa luận tốt nghiệp (.docx)
 ├── .gitignore                            # Cấu hình loại trừ các file dữ liệu, môi trường ảo và trọng số nặng
 ├── requirements.txt                      # Danh sách thư viện Python phụ thuộc đã tinh gọn và chuẩn hóa
 └── README.md                             # Tài liệu tổng quan và hướng dẫn vận hành dự án
@@ -213,4 +212,4 @@ Giao diện **React 18 + TypeScript Console (`app/web/`)** đã được đóng 
 - **Sinh viên thực hiện:**
   - **Nguyễn Đức Hưng Thịnh**
   - **Võ Hải Long**
-- **Giảng viên hướng dẫn:** **TS. Võ Quang Hoàng Khang**
+- **Giảng viên hướng dẫn:** **ThS. Võ Quang Hoàng Khang**

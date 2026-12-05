@@ -50,3 +50,6 @@ Thumbs.db
 *my_traffic*
 *test_traffic*
 real_world_traffic.csv
+
+# 8. Tài liệu báo cáo, slide & hình ảnh cục bộ (KHÔNG đẩy lên GitHub)
+/docs/
