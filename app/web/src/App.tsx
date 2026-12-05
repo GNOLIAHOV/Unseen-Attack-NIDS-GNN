@@ -113,7 +113,7 @@ const MODEL_PROGRESSION = [
   },
   {
     model: "4. G1_v2: Inductive Edge-Aware GATv2 (T=1)",
-    mechanism: "2 lớp GATv2Conv (4 heads, edge_dim=41) + LayerNorm + Dual-Pathway",
+    mechanism: "2 lớp GATv2Conv (2 heads, edge_dim=41) + LayerNorm + Dual-Pathway",
     seen_p: 97.56,
     seen_r: 98.12,
     seen_f1: 97.84,
@@ -1525,10 +1525,11 @@ export default function App() {
                       Cơ chế tối ưu hóa mã hóa đồ thị con (Subgraph Caching)
                     </span>
                     <p className="panel-sub">
-                      Bước truyền thông điệp GATv2Conv qua đồ thị láng giềng chỉ
-                      thực hiện 1 lần duy nhất mỗi lô; 20 lượt lấy mẫu MC
-                      Dropout chỉ chạy trên bộ giải mã hai nhánh nhẹ, giúp giữ
-                      mức tiêu thụ bộ nhớ tăng thêm dưới 5 MB RAM.
+                      Bước chiếu đặc trưng đầu vào và chuẩn hóa cạnh
+                      (encode_subgraph) chỉ thực hiện 1 lần duy nhất mỗi lô; 20
+                      lượt lấy mẫu MC Dropout chạy trong khối torch.no_grad()
+                      giải phóng tensor trung gian ngay sau mỗi lượt, giúp giữ
+                      mức tiêu thụ bộ nhớ tăng thêm chỉ 4,55 MB RAM.
                     </p>
                   </div>
                 </div>
@@ -1596,7 +1597,7 @@ export default function App() {
       <footer className="footer-bar">
         <span>
           Khóa luận Tốt nghiệp Nhóm 23: Nguyễn Đức Hưng Thịnh & Võ Hải Long
-          (GVHD: TS. Võ Quang Hoàng Khang)
+          (GVHD: ThS. Võ Quang Hoàng Khang)
         </span>
         <span className="measured">
           Dataset: NF-UQ-NIDS-v2 (75,867,694 flows, 284,339 IP nodes)

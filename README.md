@@ -22,7 +22,7 @@ Nguyên nhân cốt lõi là do các mô hình bảng (tabular models) xử lý 
 Dự án này giải quyết bài toán trên thông qua ba trụ cột kỹ thuật chính trên bộ dữ liệu quy mô lớn **NF-UQ-NIDS-v2** (~75.87 triệu luồng NetFlow duy nhất, 284,339 nút IP):
 1. **Biểu diễn Đồ thị Luồng – Máy trạm (Host-Flow Graph) & Kiến trúc Inductive Edge-Aware GATv2:** Mã hóa các địa chỉ IP thành đỉnh (nodes) với khởi tạo đặc trưng cấu trúc quy nạp 16 chiều (`Topological Node Init` không phụ thuộc định danh tĩnh `nn.Embedding`), kết hợp cơ chế truyền thông điệp chú ý động hai chiều (`GATv2Conv` tích hợp trực tiếp 41 đặc trưng cạnh NetFlow cùng `LayerNorm` và cấu trúc giải mã hai nhánh `Dual-Pathway`: nhánh Cấu trúc Đồ thị và nhánh Đặc trưng Luồng).
 2. **Định lượng Bất định Nhận thức Ba Nhánh (Three-way Epistemic Uncertainty Quantification qua Monte Carlo Dropout):** Sử dụng độ lệch chuẩn dự đoán ($\text{Epistemic Std}$) qua $T=20$ lượt lấy mẫu ngẫu nhiên kết hợp độ bất đồng giữa hai nhánh (`Dual-Pathway Discrepancy`) để nhận diện dữ liệu ngoại lai và khoanh vùng cảnh báo các họ tấn công chưa từng xuất hiện.
-3. **Nhận dạng Tập Mở (Mục 15.1 — Open-Set Recognition trên Đồ thị NetFlow):** Mở rộng không gian nhãn quyết định từ tập đóng nhị phân $\{0: \text{Known Benign}, 1: \text{Known Attack}\}$ sang không gian tập mở 3 lớp $\{0: \text{Known Benign}, 1: \text{Known Attack}, 2: \text{Unknown/Unseen Attack}\}$ và đánh giá toàn diện bằng các thước đo chuẩn học thuật OSR (**AUROC**, **AUPR-Unknown**, **OSCR — Open-Set Classification Rate** và **Ma trận nhầm lẫn Tập Mở 3 lớp**).
+3. **Nhận dạng Tập Mở (Open-Set Recognition trên Đồ thị NetFlow):** Mở rộng không gian nhãn quyết định từ tập đóng nhị phân $\{0: \text{Known Benign}, 1: \text{Known Attack}\}$ sang không gian tập mở 3 lớp $\{0: \text{Known Benign}, 1: \text{Known Attack}, 2: \text{Unknown/Unseen Attack}\}$ và đánh giá toàn diện bằng các thước đo chuẩn học thuật OSR (**AUROC**, **AUPR-Unknown**, **OSCR — Open-Set Classification Rate** và **Ma trận nhầm lẫn Tập Mở 3 lớp**).
 
 ---
 
@@ -64,7 +64,7 @@ KLTN_NF-UQ-NIDS-v2/
 │       ├── gnn_g1_v2_metrics.json        # Kết quả thực nghiệm G1_v2 (Inductive GATv2 T=1)
 │       ├── uq_mc_dropout_metrics.json    # Kết quả lọc báo động giả 2 nhánh MC Dropout (T=20)
 │       ├── uq_three_way_metrics.json     # Kết quả quyết định 3 nhánh Three-way UQ (T=20)
-│       ├── osr_open_set_metrics.json     # Kết quả Mục 15.1: Nhận dạng Tập Mở (AUROC, AUPR, OSCR, 3x3 CM)
+│       ├── osr_open_set_metrics.json     # Kết quả Nhận dạng Tập Mở (AUROC, AUPR, OSCR, 3x3 CM)
 │       └── throughput_benchmark.json     # Đo lường thông lượng (Throughput), độ trễ (Latency) & bộ nhớ
 ├── src/                                  # Mã nguồn cốt lõi (Core Python Modules)
 │   ├── __init__.py                       # Đánh dấu mô-đun gói tin Python cấp cao
@@ -86,7 +86,7 @@ KLTN_NF-UQ-NIDS-v2/
 │       ├── __init__.py
 │       ├── evaluate_uq_mc_dropout.py     # Đánh giá MC Dropout (T=20) với cơ chế lọc báo động giả 2 nhánh
 │       ├── evaluate_uq_three_way.py      # Đánh giá quy tắc quyết định 3 nhánh (Three-way UQ Decision)
-│       ├── evaluate_osr_open_set.py      # Đánh giá Mục 15.1: Open-Set Recognition (AUROC, AUPR-Out, OSCR)
+│       ├── evaluate_osr_open_set.py      # Đánh giá Open-Set Recognition (AUROC, AUPR-Out, OSCR)
 │       └── eval_throughput.py            # Đo lường thông lượng (Throughput), độ trễ (Latency) & bộ nhớ
 ├── tools/                                # Công cụ hỗ trợ & tiện ích chuyển đổi dữ liệu
 │   ├── __init__.py
@@ -107,7 +107,7 @@ KLTN_NF-UQ-NIDS-v2/
 - **Chống rò rỉ đặc trưng (Strict Anti-Leakage Preprocessing):** Bộ từ vựng của 9 cột phân loại (Categorical) và tham số $(\mu, \sigma)$ của 32 cột số thực (Numerical) được tính toán **duy nhất trên tập `Train`** trước khi biến đổi cả 4 tập.
 
 ### 3.2. Quy tắc Phân loại 3 Nhánh & Nhận dạng Tập Mở (Three-way OSR Decision Rule)
-Với mỗi luồng giao tiếp $e=(u, v)$ trong một micro-batch/sliding window, mô hình `GATv2` thực hiện mã hóa đồ thị con một lần (`encode_subgraph`) và chạy $T=20$ lượt truyền thuận có bật Dropout (`MC Dropout`) trên bộ giải mã hai nhánh để ước lượng xác suất trung bình $\hat{p}$ (`Mean Prob`), độ lệch chuẩn nhận thức $\hat{\sigma}$ (`Epistemic Std`), độ bất đồng giữa hai nhánh $\Delta_{\text{path}} = |p_{\text{topo}} - p_{\text{flow}}|$, và điểm Nhận dạng Tập Mở lai ghép $S_{\text{OSR}} = \max(\hat{\sigma}, 0.35 \cdot \Delta_{\text{path}})$:
+Với mỗi luồng giao tiếp $e=(u, v)$ trong một micro-batch/sliding window, mô hình `GATv2` thực hiện chiếu đặc trưng đầu vào và chuẩn hóa cạnh một lần (`encode_subgraph`) rồi chạy $T=20$ lượt truyền thuận có bật Dropout (`MC Dropout`) trong khối `torch.no_grad()` để ước lượng xác suất trung bình $\hat{p}$ (`Mean Prob`), độ lệch chuẩn nhận thức $\hat{\sigma}$ (`Epistemic Std`), độ bất đồng giữa hai nhánh $\Delta_{\text{path}} = |p_{\text{topo}} - p_{\text{flow}}|$, và điểm Nhận dạng Tập Mở lai ghép $S_{\text{OSR}} = \max(\hat{\sigma}, 0.35 \cdot \Delta_{\text{path}})$:
 - **Nhánh 0 — `Known Benign (0)`:** $S_{\text{OSR}} \le 0.15 \land \hat{p} < 0.50 \implies$ Cho phép lưu lượng đi qua (`ALLOW`).
 - **Nhánh 1 — `Known Attack (1)`:** $S_{\text{OSR}} \le 0.15 \land \hat{p} \ge 0.50 \implies$ Chặn tự động cuộc tấn công đã biết với độ tự tin cao (`BLOCK`).
 - **Nhánh 2 — `Unknown / Open-Set Attack Alert (2)`:** $S_{\text{OSR}} > 0.15 \implies$ Khoanh vùng cảnh báo tấn công chưa xuất hiện / Open-Set Unknown và kích hoạt chặn/phân tích chuyên sâu (`BLOCK / SOC ALERT`).
@@ -123,10 +123,10 @@ Với mỗi luồng giao tiếp $e=(u, v)$ trong một micro-batch/sliding windo
 | **5. `GATv2 + 2-Branch UQ (`T=20`)`** | Lọc báo động giả 2 nhánh ($\tau_{\text{std}}=0.15$) | `99.27%` | `87.42%` | `92.97%` | `44.02%` | `61.13%` | `114,205 / 259,458` |
 | **6. `GATv2 + Three-way OSR (`T=20`)`** | **Quyết định 3 nhánh Tập Mở ($T=20$, $\tau=0.15$)** | **`92.06%` (`99.27%`*)** | **`99.30%` (`99.21%`*)** | **`95.55%` (`99.24%`*)** | **`91.81%`** | **`95.73%`** | **`238,196 / 259,458`** |
 
-> *Ghi chú (\*): Chỉ số trong ngoặc trên tập `Test_seen` là hiệu năng tại **Vùng quyết định tự tin (Nhánh 0 & Nhánh 1,  σ̂  ≤ 0.15, chiếm `86.84%` tổng lưu lượng)** — giảm **73.5% báo động giả (FP từ `3,251` xuống `860` luồng)** và đạt **Precision `99.27%`**, **Recall `99.21%`**, **F1-score `99.24%`**.
+> *Ghi chú (\*): Chỉ số trong ngoặc trên tập `Test_seen` là hiệu năng tại **Vùng quyết định tự tin (Nhánh 0 & Nhánh 1,  σ̂  ≤ 0.15, chiếm `86.84%` tổng lưu lượng)** — giảm **73.55% báo động giả (FP từ `3,251` xuống `860` luồng)** và đạt **Precision `99.27%`**, **Recall `99.21%`**, **F1-score `99.24%`**.
 > Trên tập `Test_unseen` (`Bot` & `Infiltration`), độ bất định nhận thức trung bình tăng vọt gấp **3.15 lần** so với `Test_seen` (`0.1441` so với `0.0458`). Cơ chế **Three-way OSR** khắc phục triệt để nghịch lý lọc bất định 2 nhánh (nâng Recall từ `44.02%` của lọc 2 nhánh và `82.17%` của `T=1` lên **`91.81%`**, F1 đạt **`95.73%`**), phát hiện **`96.72%` Bot (`138,399 / 143,097`)** và **`85.76%` Infiltration (`99,797 / 116,361`)**.*
 
-### 3.4. Nhận dạng Tập Mở (Mục 15.1 — Open-Set Recognition Benchmark)
+### 3.4. Nhận dạng Tập Mở (Open-Set Recognition Benchmark)
 Đánh giá trên tập hỗn hợp Tập Mở gồm **`459,458` luồng mạng** (`200,000` luồng In-Distribution từ `Test_seen` + `259,458` luồng Open-Set Unknown từ `Test_unseen` thuộc hai họ `Bot` và `Infiltration`, kịch bản `src/evaluation/evaluate_osr_open_set.py`):
 
 | Phương pháp Nhận dạng Tập Mở (OSR Method) | Ngưỡng ($\tau$) | **AUROC (Known vs Unknown)** | **AUPR-Unknown** | **OSCR (Open-Set Class. Rate)** | Tỷ lệ gắn cờ Nhánh 2 (`Open-Set Rate`) | **Tổng Tỷ lệ Chặn Unknown (`Nhánh 1 + 2`)** |
@@ -139,7 +139,7 @@ Với mỗi luồng giao tiếp $e=(u, v)$ trong một micro-batch/sliding windo
 - **Hiệu năng Phòng thủ Tổng thể trên toàn bộ 459,458 luồng Tập Mở (`Benign` vs `Threat {Known Attack U Unknown Attack}`):** đạt **Precision = `97.02%`**, **Recall = `94.35%`**, **F1-score = `95.66%`**.
 - **Sự bổ trợ tự nhiên giữa hai nhánh của cơ chế Tập Mở:**
   - Với họ **`Bot` (`143,097` luồng):** Có cấu trúc càn quét tương đồng một phần với các cuộc tấn công đã biết nên Nhánh 1 (`Known Attack`) bắt được `96,120` luồng (`67.17%`) và Nhánh 2 (`Open-Set Unknown Alert`) bắt tiếp `42,279` luồng (`29.55%`), đạt tổng tỷ lệ chặn **`96.72%`**.
-  - Với họ **`Infiltration` (`116,361` luồng):** Là tấn công thẩm thấu ngụy trang tinh vi khiến dự đoán tất định bị lưỡng lự ($\hat{\sigma}_{\mathrm{TB}} = 0.1808$, độ lệch giữa hai nhánh $\Delta{\mathrm{path,TB}} = 0.2283$), được Nhánh 2 (`Open-Set Unknown Alert`) phát hiện trực tiếp tới **`81,713` luồng (`70.22%`)**, kết hợp Nhánh 1 (`18,084` luồng) nâng tổng tỷ lệ chặn lên **`85.76%`**.
+  - Với họ **`Infiltration` (`116,361` luồng):** Là tấn công thẩm thấu ngụy trang tinh vi khiến dự đoán tất định bị lưỡng lự ($\hat{\sigma}_{\mathrm{TB}} = 0.1808$, độ lệch giữa hai nhánh $\Delta_{\mathrm{path,TB}} = 0.2283$), được Nhánh 2 (`Open-Set Unknown Alert`) phát hiện trực tiếp tới **`81,713` luồng (`70.22%`)**, kết hợp Nhánh 1 (`18,084` luồng) nâng tổng tỷ lệ chặn lên **`85.76%`**.
 
 ### 3.5. Hiệu năng Hệ thống (System Throughput & Latency Benchmark)
 Đo lường thực tế trên 50 mini-batches liên tiếp (`204,800` luồng NetFlow, `batch_size = 4096`, `num_neighbors = [10, 10]`):
