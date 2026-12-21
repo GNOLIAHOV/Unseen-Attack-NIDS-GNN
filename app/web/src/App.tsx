@@ -135,7 +135,7 @@ const MODEL_PROGRESSION = [
   },
   {
     model: "6. GATv2 + Three-way OSR MC Dropout (T=20 - Đề xuất)",
-    mechanism: "Quyết định 3 nhánh Tập Mở kết hợp Epistemic Std & Pathway Discrepancy",
+    mechanism: "Quyết định 3 hướng Tập Mở kết hợp Epistemic Std & Pathway Discrepancy",
     seen_p: 99.27,
     seen_r: 99.21,
     seen_f1: 99.24,
@@ -387,7 +387,7 @@ export default function App() {
               NF-UQ-NIDS-v2 Console
             </a>
             <span className="brand-sub">
-              Inductive Edge-Aware GATv2 và Nhận dạng Tập Mở Ba Nhánh (Nhóm 23)
+              Inductive Edge-Aware GATv2 và Nhận dạng Tập Mở 3 Hướng (Nhóm 23)
             </span>
           </div>
 
@@ -587,7 +587,7 @@ export default function App() {
 
                   <div className="stat-cell">
                     <span className="stat-label">
-                      Nhánh 0: Known Benign (Allow)
+                      Hướng 1: Known Benign (Allow)
                     </span>
                     <div className="reading reading--ok">
                       {batchData.summary_counts.benign_0.toLocaleString("en-US")}
@@ -604,7 +604,7 @@ export default function App() {
 
                   <div className="stat-cell">
                     <span className="stat-label">
-                      Nhánh 1: Known Attack (Block)
+                      Hướng 2: Known Attack (Block)
                     </span>
                     <div className="reading reading--cool">
                       {batchData.summary_counts.known_attack_1.toLocaleString(
@@ -618,7 +618,7 @@ export default function App() {
 
                   <div className="stat-cell">
                     <span className="stat-label">
-                      Nhánh 2: Unseen / Open-Set Alert
+                      Hướng 3: Unseen / Open-Set Alert
                     </span>
                     <div className="reading reading--amber">
                       {unseenCount.toLocaleString("en-US")}
@@ -682,7 +682,7 @@ export default function App() {
                     </div>
                     <div className="stat-cell">
                       <span className="stat-label">
-                        Tỷ lệ gắn cờ Nhánh 2 (Open-Set Alert)
+                        Tỷ lệ gắn cờ Hướng 3 (Open-Set Alert)
                       </span>
                       <div className="reading">
                         {batchValidation.unseenOsrRate}%
@@ -947,7 +947,7 @@ export default function App() {
 
                         <div className="audit-entry">
                           <span className="stat-label">
-                            Phân nhánh Tập Mở (Three-way Decision)
+                            Phân hướng Tập Mở (Three-way Decision)
                           </span>
                           <div>
                             <strong>{selectedFlow.predicted_class}</strong>
@@ -1074,7 +1074,7 @@ export default function App() {
 
                     <div className="control-cluster">
                       <label className="field-inline" htmlFor="filter-branch">
-                        <span>Nhánh quyết định</span>
+                        <span>Hướng quyết định</span>
                         <select
                           id="filter-branch"
                           name="branch_filter"
@@ -1082,12 +1082,12 @@ export default function App() {
                           value={branchFilter}
                           onChange={(e) => setBranchFilter(e.target.value)}
                         >
-                          <option value="all">Tất cả nhánh (0, 1, 2)</option>
+                          <option value="all">Tất cả hướng (1, 2, 3)</option>
                           <option value="2">
-                            Nhánh 2: Unseen / Open-Set Alert
+                            Hướng 3: Unseen / Open-Set Alert
                           </option>
-                          <option value="1">Nhánh 1: Known Attack</option>
-                          <option value="0">Nhánh 0: Known Benign</option>
+                          <option value="1">Hướng 2: Known Attack</option>
+                          <option value="0">Hướng 1: Known Benign</option>
                         </select>
                       </label>
 
@@ -1124,7 +1124,7 @@ export default function App() {
                           <th>Epistemic Std</th>
                           <th>Pathway Diff</th>
                           <th>OSR Score</th>
-                          <th>Nhánh dự đoán</th>
+                          <th>Hướng dự đoán</th>
                           <th>Hành động</th>
                           <th>Nhãn thực tế</th>
                         </tr>
@@ -1373,11 +1373,11 @@ export default function App() {
                     <tr>
                       <th>Họ Tấn công Unseen</th>
                       <th>Tổng số luồng</th>
-                      <th>Bắt bởi Nhánh 1 (Known Attack)</th>
-                      <th>Bắt bởi Nhánh 2 (Open-Set Alert)</th>
-                      <th>Bỏ lọt vào Nhánh 0</th>
-                      <th>Tỷ lệ gắn cờ Tập Mở (Nhánh 2)</th>
-                      <th>Tổng Recall Phòng thủ (Nhánh 1 + 2)</th>
+                      <th>Bắt bởi Hướng 2 (Known Attack)</th>
+                      <th>Bắt bởi Hướng 3 (Open-Set Alert)</th>
+                      <th>Bỏ lọt vào Hướng 1</th>
+                      <th>Tỷ lệ gắn cờ Tập Mở (Hướng 3)</th>
+                      <th>Tổng Recall Phòng thủ (Hướng 2 + 3)</th>
                       <th>Epistemic Std TB</th>
                       <th>Pathway Discrepancy TB</th>
                     </tr>
